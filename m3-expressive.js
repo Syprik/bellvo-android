@@ -208,15 +208,42 @@
     var el = document.getElementById(id);
     if (!el || el.dataset.m3SheetBound) return;
     el.dataset.m3SheetBound = '1';
-    el.addEventListener('mousedown', function (e) {
-      e.preventDefault();
-      openSelectSheet(el, title);
-    });
-    el.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') {
+
+    // Обёртка с pointer-events: none на самом <select>, чтобы Android Chrome не открывал нативный пикер.
+    if (!el.parentElement || !el.parentElement.classList.contains('m3-select-wrap')) {
+      var wrap = document.createElement('div');
+      wrap.className = 'm3-select-wrap' + (id === 'tasksModeSelect' ? ' is-inline' : '');
+      wrap.setAttribute('role', 'button');
+      wrap.setAttribute('tabindex', '0');
+      wrap.setAttribute('aria-haspopup', 'listbox');
+      wrap.setAttribute('aria-label', title);
+      el.parentNode.insertBefore(wrap, el);
+      wrap.appendChild(el);
+      el.setAttribute('tabindex', '-1');
+
+      var open = function (e) {
         e.preventDefault();
+        e.stopPropagation();
+        if (typeof el.blur === 'function') el.blur();
+        haptic(8);
         openSelectSheet(el, title);
-      }
+      };
+      wrap.addEventListener('pointerdown', open);
+      wrap.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      wrap.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') open(e);
+      });
+    }
+  }
+
+  function isIgnoredTimerMutation(mutations) {
+    if (!mutations || !mutations.length) return false;
+    return mutations.every(function (m) {
+      var target = m.target && m.target.nodeType === 1 ? m.target : (m.target && m.target.parentElement);
+      return !!(target && target.closest && target.closest('#timerDigits, #islandDigits, .m3-wavy-svg, .m3-circular-svg'));
     });
   }
 
@@ -232,7 +259,8 @@
     runAll();
     new MutationObserver(colorizeSubjectBadges).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     var timer = null;
-    new MutationObserver(function () {
+    new MutationObserver(function (mutations) {
+      if (isIgnoredTimerMutation(mutations)) return;
       clearTimeout(timer);
       timer = setTimeout(runAll, 45);
     }).observe(document.body, { childList: true, subtree: true });

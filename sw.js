@@ -1,7 +1,7 @@
 // service worker для bellvo (Android · Material 3)
 // bump SW_VERSION при каждом обновлении index.html, чтобы клиент подхватил новую версию
 
-const SW_VERSION = 'm3-2.3.1';
+const SW_VERSION = 'm3-2.3.2';
 const APP_CACHE = `m3app-${SW_VERSION}`;
 const RUNTIME_CACHE = `m3run-${SW_VERSION}`;
 const CDN_CACHE = `m3cdn-${SW_VERSION}`;
@@ -19,6 +19,7 @@ const PRECACHE_URLS = [
   './icon-512.png',
   './icon-maskable-192.png',
   './icon-maskable-512.png',
+  'https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap',
   'https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0',
   'https://cdn.jsdelivr.net/npm/@material/web@2.3.0/switch/switch.js/+esm',
   'https://cdn.jsdelivr.net/npm/@material/web@2.3.0/ripple/ripple.js/+esm'
@@ -214,7 +215,7 @@ async function networkFirstNavigate(req) {
     if (offline) return offline;
     return new Response(
       '<!doctype html><meta charset="utf-8"><title>офлайн</title>' +
-      '<body style="background:#090b14;color:#f0f3fa;font-family:sans-serif;display:grid;place-items:center;height:100vh;margin:0">' +
+      '<body style="background:#0f1414;color:#dee4e1;font-family:sans-serif;display:grid;place-items:center;height:100vh;margin:0">' +
       '<p>нет подключения</p></body>',
       { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
     );

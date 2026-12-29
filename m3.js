@@ -266,7 +266,7 @@
       c.style.setProperty('--toast-notice-width', Math.min(Math.max(136, noticeWidth), maxWidth) + 'px');
     }
     c.classList.toggle('is-notifying', !!notifying);
-    if (d) d.setAttribute('aria-hidden', 'true');
+    if (d) d.setAttribute('aria-hidden', String(!!notifying));
     if (n) n.setAttribute('aria-hidden', String(!notifying));
     var u = document.getElementById('toastUndo');
     if (!notifying && u && !window.__m3KeepUndo) u.hidden = true;
@@ -291,6 +291,33 @@
     return svg;
   }
 
+  function makeInlineSvg(className, pathD) {
+    var svg = document.createElementNS(SVG_NS, 'svg');
+    svg.classList.add('m3-inline-svg', className);
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    var path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', pathD);
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function makeFlameIcon() {
+    return makeInlineSvg('m3-flame-icon', 'M13.5 2.2c.2 2.4-.7 4.4-2.1 5.9-.5.5-1 .9-1.6 1.2-.2-1-.6-1.9-1.3-2.6C6.9 8.6 6 10.9 6 13.4 6 17.6 8.9 21 12.6 21c3.4 0 5.9-2.8 5.9-6.6 0-3.5-1.8-7.4-5-12.2zm-.9 16.3c-1.8 0-3.1-1.4-3.1-3.3 0-1.1.5-2.1 1.3-2.9.2.8.6 1.4 1.2 1.8.4-.9.7-1.9.8-3 1.4 1.3 2.3 2.9 2.3 4.3 0 1.8-1.1 3.1-2.5 3.1z');
+  }
+
+  function makeCloudIcon() {
+    return makeInlineSvg('m3-cloud-icon', 'M6.5 19h11.3a4.2 4.2 0 0 0 .5-8.37A6 6 0 0 0 6.8 8.9 4.6 4.6 0 0 0 6.5 19z');
+  }
+
+  function isIgnoredTimerMutation(mutations) {
+    if (!mutations || !mutations.length) return false;
+    return mutations.every(function (m) {
+      var target = m.target && m.target.nodeType === 1 ? m.target : (m.target && m.target.parentElement);
+      return !!(target && target.closest && target.closest('#timerDigits, #islandDigits, .m3-wavy-svg, .m3-circular-svg'));
+    });
+  }
+
   function upgradeIcons(root) {
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     var nodes = [];
@@ -298,11 +325,11 @@
     while ((node = walker.nextNode())) {
       var parent = node.parentElement;
       if (!parent || /^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(parent.tagName)) continue;
-      var hasClose = node.nodeValue.indexOf('✕') !== -1;
+      var hasInlineIcon = node.nodeValue.indexOf('✕') !== -1 || node.nodeValue.indexOf('🔥') !== -1 || node.nodeValue.indexOf('☁') !== -1;
       var hasSymbol = symbolFontReady && GLYPH_MAP.some(function (pair) {
         return node.nodeValue.indexOf(pair[0]) !== -1;
       });
-      if (hasClose || hasSymbol) {
+      if (hasInlineIcon || hasSymbol) {
         nodes.push(node);
       }
     }
@@ -316,6 +343,10 @@
         }
         if (glyph[1] === 'close') {
           fragment.appendChild(makeCloseIcon());
+        } else if (glyph[1] === 'local_fire_department') {
+          fragment.appendChild(makeFlameIcon());
+        } else if (glyph[1] === 'cloud_sync') {
+          fragment.appendChild(makeCloudIcon());
         } else if (symbolFontReady) {
           var icon = document.createElement('span');
           icon.className = 'm3-sym';
@@ -378,7 +409,8 @@
     });
 
     var observerTimer = null;
-    new MutationObserver(function () {
+    new MutationObserver(function (mutations) {
+      if (isIgnoredTimerMutation(mutations)) return;
       clearTimeout(observerTimer);
       observerTimer = setTimeout(function () {
         upgradeIcons(document.body);

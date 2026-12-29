@@ -235,6 +235,10 @@ summary, .day-pill { position: relative; overflow: hidden; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  flex-shrink: 0;
   vertical-align: middle;
   font-family: 'Material Symbols Rounded' !important;
   font-size: 20px;
@@ -395,7 +399,7 @@ main { padding-left: 16px; padding-right: 16px; }
   align-items: center;
   padding: 20px;
   border-radius: 28px;
-  background: rgba(83, 219, 201, 0.12) !important;
+  background: color-mix(in srgb, var(--accent) 12%, var(--card)) !important;
 }
 .ai-day-review-icon {
   display: grid;
@@ -1195,14 +1199,13 @@ select.input {
   -webkit-appearance: none !important;
   -moz-appearance: none !important;
   appearance: none !important;
-  background-image: none !important;
-  padding-right: 16px !important;
+  padding-right: 40px !important;
   line-height: 1.25 !important;
 }
 #tasksModeSelect {
   height: 40px !important;
   min-height: 40px !important;
-  padding: 0 14px !important;
+  padding: 0 36px 0 14px !important;
   display: inline-flex !important;
   align-items: center !important;
   line-height: 40px !important;
@@ -1233,9 +1236,32 @@ select.input {
   margin-bottom: 0 !important;
 }
 
-/* Комфортные отступы у тоста */
+/* Комфортные отступы у тоста (не обрезает кнопки .island-btn) */
 #toast.brand {
-  padding: 12px 16px !important;
+  padding: 0 14px !important;
+}
+
+/* Встроенные SVG-иконки (огонь и облако) + обёртка select для Android */
+.m3-inline-svg {
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  flex: 0 0 auto;
+  vertical-align: -0.15em;
+  fill: currentColor;
+}
+.m3-select-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+  cursor: pointer;
+}
+.m3-select-wrap.is-inline {
+  display: inline-block;
+  width: auto;
+}
+.m3-select-wrap > select {
+  pointer-events: none !important;
 }
 
 /* ---------- M3 Expressive Full Upgrade (v2.2.0) ---------- */
