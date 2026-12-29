@@ -1,6 +1,65 @@
 ﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
+<script id="bellvoPlatformGuard">
+/* bellvo · защита платформы.
+   android-версия работает на Android и ПК, ios-версия — на iPhone/iPad и ПК.
+   На «чужом» мобильном устройстве приложение не запускается: показывается заглушка. */
+(function () {
+  'use strict';
+  var TARGET = 'android'; // 'android' | 'ios'
+  var ua = navigator.userAgent || '';
+  var uad = navigator.userAgentData;
+  var platform = 'desktop';
+  if (/android/i.test(ua) || (uad && /android/i.test(uad.platform || ''))) platform = 'android';
+  else if (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) platform = 'ios';
+  window.__BELLVO_PLATFORM__ = platform;
+
+  var blocked = (TARGET === 'android' && platform === 'ios') || (TARGET === 'ios' && platform === 'android');
+  if (!blocked) return;
+  window.__BELLVO_BLOCKED__ = true;
+  try { window.stop(); } catch (e) {}
+
+  var isA = TARGET === 'android';
+  var T = isA ? {
+    title: 'Только для Android',
+    text: 'Эта версия bellvo сделана для смартфонов на Android и не предназначена для iPhone и iPad. Использовать её здесь нельзя.',
+    hint: 'Для вашего устройства есть отдельная версия — с тем же аккаунтом, расписанием и задачами.',
+    btn: 'Открыть версию для iPhone',
+    url: 'https://syprik.github.io/bellvo/',
+    icon: '\uD83E\uDD16'
+  } : {
+    title: 'Только для iPhone и компьютера',
+    text: 'Эта версия bellvo сделана для iPhone, iPad и компьютеров и не предназначена для Android. Использовать её здесь нельзя.',
+    hint: 'Для вашего устройства есть отдельная версия — с тем же аккаунтом, расписанием и задачами.',
+    btn: 'Открыть версию для Android',
+    url: 'https://syprik.github.io/bellvo-android/',
+    icon: '\uD83D\uDCF1'
+  };
+  var css = isA
+    ? 'html,body{margin:0;height:100%;background:#0e1514;color:#dee4e1;font-family:Roboto,system-ui,sans-serif}' +
+      '.g{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}' +
+      '.c{max-width:380px;width:100%;background:#1a2221;border-radius:24px;padding:32px 24px;text-align:left}' +
+      '.i{width:56px;height:56px;border-radius:16px;background:#005048;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:20px}' +
+      'h1{font-size:26px;font-weight:500;margin:0 0 12px}p{margin:0 0 12px;line-height:1.5;color:#b4bfbc;font-size:15px}' +
+      'a{display:flex;align-items:center;justify-content:center;height:48px;margin-top:20px;border-radius:14px;background:#53dbc9;color:#003731;font-weight:600;text-decoration:none;font-size:15px}'
+    : 'html,body{margin:0;height:100%;background:#090b14;color:#f0f3fa;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}' +
+      '.g{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:radial-gradient(circle at 30% 20%,rgba(142,97,255,.35),transparent 55%),radial-gradient(circle at 75% 80%,rgba(91,54,245,.3),transparent 55%)}' +
+      '.c{max-width:380px;width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:26px;padding:32px 24px;text-align:center;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}' +
+      '.i{font-size:40px;margin-bottom:12px}h1{font-size:22px;font-weight:800;margin:0 0 12px}' +
+      'p{margin:0 0 12px;line-height:1.5;color:#95a1be;font-size:14.5px}' +
+      'a{display:block;margin-top:20px;padding:14px;border-radius:999px;background:linear-gradient(135deg,#8e61ff,#5b36f5);color:#fff;font-weight:700;text-decoration:none;font-size:15px}';
+
+  document.title = 'bellvo — ' + T.title;
+  document.documentElement.innerHTML =
+    '<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<meta name="robots" content="noindex"><title>bellvo — ' + T.title + '</title><style>' + css + '</style></head>' +
+    '<body><div class="g"><div class="c" role="alert"><div class="i">' + T.icon + '</div>' +
+    '<h1>' + T.title + '</h1><p>' + T.text + '</p><p>' + T.hint + '</p>' +
+    '<a href="' + T.url + '">' + T.btn + '</a></div></div></body>';
+})();
+</script>
+
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -12,7 +71,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>bellvo — школьный планировщик (Android · Material 3)</title>
   <meta name="description" content="bellvo — умный планировщик для учёбы: расписание уроков, домашние задания, таймер фокуса и умная разминка. Работает без регистрации.">
-  <meta name="theme-color" content="#141218">
+  <meta name="theme-color" content="#0e1514">
   <meta name="color-scheme" content="dark light">
   <meta name="author" content="bellvo">
   <meta property="og:type" content="website">
@@ -2436,6 +2495,7 @@
   <div class="liquid-mesh" id="meshBg"></div>
   <canvas id="confetti"></canvas>
   <header>
+    <div class="bv-capsule" aria-hidden="true"><i>❖</i><span>bellvo</span></div>
     <div id="toast" class="brand toast" role="status" aria-live="polite" aria-atomic="true">
       <span class="brand-content brand-default" id="brandDefault">
         <span class="brand-logo">❖</span>

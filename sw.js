@@ -1,7 +1,7 @@
 // service worker для bellvo (Android · Material 3)
 // bump SW_VERSION при каждом обновлении index.html, чтобы клиент подхватил новую версию
 
-const SW_VERSION = 'm3-1.0.0';
+const SW_VERSION = 'm3-1.1.1';
 const APP_CACHE = `m3app-${SW_VERSION}`;
 const RUNTIME_CACHE = `m3run-${SW_VERSION}`;
 const CDN_CACHE = `m3cdn-${SW_VERSION}`;
