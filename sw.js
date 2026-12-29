@@ -1,7 +1,7 @@
 // service worker для bellvo (Android · Material 3)
 // bump SW_VERSION при каждом обновлении index.html, чтобы клиент подхватил новую версию
 
-const SW_VERSION = 'm3-1.1.1';
+const SW_VERSION = 'm3-2.3.1';
 const APP_CACHE = `m3app-${SW_VERSION}`;
 const RUNTIME_CACHE = `m3run-${SW_VERSION}`;
 const CDN_CACHE = `m3cdn-${SW_VERSION}`;
@@ -14,10 +14,14 @@ const PRECACHE_URLS = [
   './apple-touch-icon.png',
   './m3.css',
   './m3.js',
+  './m3-expressive.js',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-192.png',
-  './icon-maskable-512.png'
+  './icon-maskable-512.png',
+  'https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0',
+  'https://cdn.jsdelivr.net/npm/@material/web@2.3.0/switch/switch.js/+esm',
+  'https://cdn.jsdelivr.net/npm/@material/web@2.3.0/ripple/ripple.js/+esm'
 ];
 
 // --- Никогда не кешируем: API и auth, иначе можно получить stale-данные ---
